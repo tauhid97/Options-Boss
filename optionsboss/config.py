@@ -74,6 +74,11 @@ LEARN_MIN_GROUP = 8            # a pattern needs at least 8 live tickets
 LEARN_WORSE_BY = 0.30          # ...that lost, and did at least 0.30R worse than all the other tickets
 LEARN_PAST_MIN = 15            # ...and the same pattern needs 15+ past tickets that also lost
 LEARNED_RULES_FILE = "data/learned_rules.json"
+# ⏰ Daily buy-time learning (Boss's choice 2026-11-29): EVERY night, no /yes needed
+LEARN_DAILY_ON = True
+LEARN_KEEP_OPEN = 3            # never skip so many buy hours that fewer than 3 stay open
+LEARN_HOURS = {"main": ["10", "11", "12", "13"],                     # Morning Breakout + copied picks
+               "lottery": ["9", "10", "11", "12", "13", "14", "15"]}  # 🎰 judged on their own
 
 # --- 🎰 Lottery Ticket (2026-11-29, Boss's idea): its OWN separate skill, PRACTICE only ---
 # Every 15-minute check, 9:30 am-4 pm: 1 cheap SPY ticket ($5 or less) that ends THE SAME DAY,

@@ -95,6 +95,10 @@ def lottery_run(ts=None, get_dates=None, get_chain=None):
     slot = f"{day} {ts.floor('15min'):%H:%M}"
     if state.get("lottery_slot") == slot:
         return                                       # already bought one in this 15 minutes
+    rule = learn.blocked(f"hour={learn.hour_of(ts)}", "lottery")
+    if rule:
+        print(f"Lottery Ticket {hm}: skipped, {learn.skip_note(rule)}.")
+        return                                       # ⏰ the bot learned this hour keeps losing
     bars = data.intraday([C.LOTTERY_TICKER]).get(C.LOTTERY_TICKER)
     if bars is None or not len(bars) or bars.index.max().normalize() != ts.normalize():
         print("Lottery Ticket: no SPY data for today (holiday or data down).")
@@ -112,7 +116,8 @@ def lottery_run(ts=None, get_dates=None, get_chain=None):
     df = load_tickets()
     n = int(((df["skill"] == lottery.NAME) & (df["date"] == day)).sum()) + 1 if len(df) else 1
     row = {"date": day, "sent_at": ts.isoformat(), "skill": lottery.NAME, "ticker": C.LOTTERY_TICKER,
-           "reason": f"Lottery Ticket #{n}", "style": "lottery", "status": "open", **t}
+           "reason": f"Lottery Ticket #{n}", "style": "lottery", "status": "open", **t,
+           "notes": learn.notes(bars, bars, t["side"], ts, t["buy_price"])}
     df = pd.concat([df, pd.DataFrame([row])], ignore_index=True) if len(df) else pd.DataFrame([row])
     save_tickets(df)
     send(lottery.message(t, ts, n))
@@ -212,6 +217,11 @@ def night(ts=None):
     send(plain.night(todays, done, no_buys, lotto))
     state["night"] = today
     _save_state(state)
+    if C.LEARN_DAILY_ON:                       # ⏰ every night: best time to buy (learns by itself)
+        try:
+            send("\n".join(["⏰ Best time to buy", ""] + learn.daily(ts, done)))
+        except Exception as e:
+            print("Daily buy-time check skipped:", e)
     learn.weekly(ts, send)                     # Fridays: 🧠 What I learned this week
 
 

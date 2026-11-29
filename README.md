@@ -62,6 +62,16 @@ Yahoo's 5-minute prices, which go back about 60 days.)
 
 Settings are in `optionsboss/config.py` (`LEARN_...`), and rules Boss said yes to are saved in `data/learned_rules.json`.
 
+### ⏰ Best time to buy - learns EVERY night by itself (added 2026-11-29)
+
+Every night after the report card the bot sends **⏰ Best time to buy**: its best and worst buy hour.
+If one hour keeps losing (8+ finished tickets, below 0, and 0.30R+ worse than the hours it still buys at)
+**and** the last ~2 months of past prices lost at that hour too, it **skips that hour from the next day on**,
+with no /yes needed. Boss can type **/forget** to undo it (then it never learns that one again).
+When the past prices stop losing at a skipped hour, it buys there again by itself.
+Safety brakes: at most 1 new rule a night, and at least 3 buy hours always stay open.
+🎰 Lottery tickets are judged on their own (their past check uses SPY + Yahoo's free VIX1D). Still **PRACTICE**.
+
 **New skills tested on 2 years of hourly prices (2026-11-18), none added:** Gap & Go, Later breakout,
 Strong vs a red market, Trend-day dip, Lunch breakout, Index first-hour trend. Each one did better than
 random tickets, but all still lost money on estimated prices (buying same-day options fights the

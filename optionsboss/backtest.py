@@ -183,3 +183,74 @@ def run_copied(picks=None, market=None, earnings=None, closes=None):
         text += (f"\n📅 Skipped for earnings: {skipped['earnings']} | 🕑 never reached the buy price: {skipped['never']}"
                  f" | 💸 too expensive: {skipped['pricey_or_cost']} | 📉 below the 200-day line: {skipped_trend}")
     return trades, text
+
+
+# ---------- 🎰 Lottery Tickets on the past (for the nightly "best time to buy" check) ----------
+
+VIX1D = "^VIX1D"    # how jumpy traders expect SPY to be TODAY (free on Yahoo)
+
+
+def _lotto_quote(side, price, strike, mins, vol):
+    """(bid, ask) for a SPY ticket ending today, ESTIMATED. Cheap tickets trade in 1-cent steps."""
+    p = fair_price(side, price, strike, max(mins, 0) / (390 * 252), vol) if mins > 0 else \
+        (max(0.0, price - strike) if side == "call" else max(0.0, strike - price))
+    if mins <= 0:
+        return p, p
+    ask = max(0.01, math.ceil(p * 100 + 0.5) / 100)
+    return (max(0.0, ask - 0.01) if p >= 0.005 else 0.0), ask
+
+
+def lottery_past(spy=None, vix=None, period="60d"):
+    """Every 15-minute lottery ticket the bot would have bought on the last ~60 days (ESTIMATED prices).
+    Returns a table of buy hour + score (R), like the live tickets."""
+    from . import coach
+    if spy is None or vix is None:
+        got = data.intraday([C.LOTTERY_TICKER, VIX1D], period=period)
+        spy, vix = got.get(C.LOTTERY_TICKER), got.get(VIX1D)
+    if spy is None or vix is None or not len(spy) or not len(vix):
+        raise ValueError("no SPY or VIX1D prices from Yahoo")
+    rows = []
+    for day, g in spy.groupby(spy.index.normalize()):
+        if g.index.max().strftime("%H:%M") != "15:55":
+            continue                                       # half days / missing data
+        v = vix[vix.index.normalize() == day]
+        if v.empty:
+            continue
+        close_at = day + pd.Timedelta(hours=16)
+        sell_by = day + pd.Timedelta(hours=int(C.LOTTERY_SELL_BY[:2]), minutes=int(C.LOTTERY_SELL_BY[3:]))
+        open_ = float(g["Open"].iloc[0])
+        slots = [day + pd.Timedelta(hours=9, minutes=35)] + list(pd.date_range(
+            day + pd.Timedelta(hours=9, minutes=45), day + pd.Timedelta(hours=15, minutes=45), freq="15min"))
+        for ts in slots:
+            seen = g[g.index + pd.Timedelta(minutes=5) <= ts]
+            vv = v[v.index <= ts]
+            if seen.empty or vv.empty:
+                continue
+            price = float(seen["Close"].iloc[-1])
+            vol = float(vv["Close"].iloc[-1]) / 100
+            if not vol > 0:
+                continue
+            side = "call" if price >= open_ else "put"
+            mins = (close_at - ts).total_seconds() / 60
+            steps = range(int(price) + 1, int(price) + 60) if side == "call" else range(int(price), int(price) - 60, -1)
+            pick = next(((k, a) for k in steps for _, a in [_lotto_quote(side, price, k, mins, vol)]
+                         if a <= C.LOTTERY_MAX_ASK), None)
+            if not pick:
+                continue
+            strike, ask = pick
+            sell = None
+            for t, bar in g[g.index >= ts].iterrows():
+                end = t + pd.Timedelta(minutes=5)
+                vnow = v[v.index <= t]
+                vol_now = float(vnow["Close"].iloc[-1]) / 100 if len(vnow) else vol
+                bid, _ = _lotto_quote(side, float(bar["Close"]), strike, (close_at - end).total_seconds() / 60, vol_now)
+                if bid >= C.LOTTERY_TARGET_X * ask and bid > 0:
+                    sell = bid                                  # ✅ 5x
+                    break
+                if ts < sell_by <= end:
+                    sell = bid                                  # ⏰ 3:45 pm
+                    break
+                sell = bid                                      # bought after 3:45: rides to the close
+            t = {"skill": C.LOTTERY_NAME, "buy_price": ask, "sell_price": sell or 0.0}
+            rows.append({"hour": str(ts.hour), "r": coach.r_of(t)})
+    return pd.DataFrame(rows, columns=["hour", "r"])
