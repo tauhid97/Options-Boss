@@ -7,8 +7,11 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from optionsboss import backtest, bot, coach, commands, copycat, data, learn, plain, skill, ticket
+from optionsboss import backtest, bot, coach, commands, copycat, data, learn, lottery, plain, skill, ticket
 from optionsboss import config as C
+
+_real_close_on = bot._close_on
+C.LOTTERY_ON = False      # the older checks test the other skills alone; the 🎰 checks switch it on
 
 NY = C.TIMEZONE
 
@@ -423,6 +426,118 @@ def test_friday_lesson_runs_once_after_the_report_card():
             assert len(sent) == 1 and "What I learned this week" in sent[0] and "Only 1 finished ticket " in sent[0]
             assert "side=call" in bot.load_tickets()["notes"].iloc[0]       # the older ticket got its notes
         finally:
+            os.chdir(old)
+
+
+
+# ---------- 🎰 Lottery Ticket (its own separate skill) ----------
+
+def _cheap_chain(side):
+    strikes = [101.0, 102.0, 103.0, 104.0] if side == "call" else [99.0, 98.0, 97.0, 96.0]
+    return pd.DataFrame({"contractSymbol": [f"L{side[0]}{k:g}" for k in strikes], "strike": strikes,
+                         "bid": [0.20, 0.07, 0.03, 0.0], "ask": [0.22, 0.08, 0.04, 0.01], "openInterest": [10] * 4})
+
+
+def test_lottery_picks_the_closest_ticket_of_5_dollars_or_less():
+    row = lottery.pick(_cheap_chain("call"), 100.0, "call")
+    assert row["strike"] == 103.0 and row["ask"] == 0.04          # $101/$102 cost too much
+    assert lottery.pick(_cheap_chain("put"), 100.0, "put")["strike"] == 97.0
+    assert lottery.pick(_cheap_chain("call"), 105.0, "call") is None   # nothing above the price
+
+
+def test_lottery_goes_the_same_way_as_spy_today():
+    up = [100.0] * 6 + [100 + 0.2 * i for i in range(1, 40)]
+    down = [100.0] * 6 + [100 - 0.2 * i for i in range(1, 40)]
+    for moves, want in [(up, "call"), (down, "put")]:
+        bars = fake_bars(moves)
+        ts = bars.index[-1].normalize() + pd.Timedelta(hours=10, minutes=30)
+        assert lottery.side_now(bars, ts)[0] == want
+
+
+def test_lottery_sell_rules():
+    t = {"strike": 103.0, "side": "call", "target": 0.20}
+    assert lottery.check(t, {"bid": 0.21}, "12:00") == ("target", 0.21)      # 5x -> sell
+    assert lottery.check(t, {"bid": 0.10}, "12:00") is None                  # no stop: keep holding
+    assert lottery.check(t, {"bid": 0.0}, "12:00") is None
+    assert lottery.check(t, {"bid": 0.0}, "15:45") == ("time", 0.0)          # ended at $0
+    assert lottery.check(t, None, "23:59", late=True, close=104.5) == ("time", 1.5)   # day over: what it was worth
+    assert lottery.check(t, None, "23:59", late=True, close=None) is None    # no price yet: try again later
+
+
+def test_lottery_every_15_minutes_numbered_and_kept_separate():
+    sent = []
+    old = os.getcwd()
+    C.LOTTERY_ON = True
+    with tempfile.TemporaryDirectory() as d:
+        os.chdir(d)
+        try:
+            spy = fake_bars([100.0] * 6 + [100 + 0.2 * i for i in range(1, 11)] + [102.0] * 60)  # up, then calm
+            day = spy.index[-1].normalize()
+            today = f"{day:%Y-%m-%d}"
+            bot.data.intraday = lambda tickers, **k: {"SPY": spy}
+            bot.send = lambda text: sent.append(text) or True
+            dates, chain = (lambda t: [today]), (lambda t, e, s: _cheap_chain(s))
+            bot.lottery_run(ts=day + pd.Timedelta(hours=9), get_dates=dates, get_chain=chain)   # 9 am: too early
+            assert not sent
+            for h, m in [(10, 0), (10, 5), (10, 15), (15, 50)]:      # 10:05 is the same 15 minutes as 10:00
+                bot.lottery_run(ts=day + pd.Timedelta(hours=h, minutes=m), get_dates=dates, get_chain=chain)
+            bot.lottery_run(ts=day + pd.Timedelta(hours=16), get_dates=dates, get_chain=chain)   # 4 pm: done
+            df = bot.load_tickets()
+            lot = df[df["skill"] == "Lottery Ticket"]
+            assert list(lot["reason"]) == ["Lottery Ticket #1", "Lottery Ticket #2", "Lottery Ticket #3"]
+            assert (lot["buy_price"] == 0.04).all() and (lot["target"] == 0.2).all()
+            assert len(sent) == 3 and "#1 10:00 am" in sent[0] and "every 15 minutes" in sent[0]
+            assert sent[1].startswith("🎰 #2 10:15 am") and "\n" not in sent[1]          # later ones are one-liners
+            assert copycat.bought_today(df, today) == 0                     # doesn't use up the 12-a-day limit
+            assert "3 lottery tickets open (#1, #2, #3)" in commands.tickets_text(df)
+            # 12:00: ticket #2 hits 5x -> its own message saying WHICH one won
+            bot.data.quote = lambda tk, e, side, sym: {"bid": 0.25, "ask": 0.26, "last": 0.25}
+            df.loc[df["reason"] != "Lottery Ticket #2", "status"] = "hold"   # pretend only #2 jumped
+            bot.save_tickets(df)
+            bot.track(ts=day + pd.Timedelta(hours=12))
+            assert "#2 (bought 10:15 am)" in sent[-1] and "hit 5x" in sent[-1]
+            df = bot.load_tickets()
+            df.loc[df["status"] == "hold", "status"] = "open"
+            bot.save_tickets(df)
+            # 3:46 pm: #1 is worth $0 and sells; #3 was bought after 3:45, so it rides to the close
+            bot.data.quote = lambda tk, e, side, sym: {"bid": 0.0, "ask": 0.01, "last": 0.0}
+            bot.track(ts=day + pd.Timedelta(hours=15, minutes=46))
+            assert sent[-1].startswith("🎰 Lottery tickets sold at the end of the day: 1") and "(#1)" in sent[-1]
+            df = bot.load_tickets()
+            assert df.loc[df["reason"] == "Lottery Ticket #3", "status"].iloc[0] == "open"
+            # 4:15 pm: #3 settles at what SPY closed at ($103.50 vs the $103 strike = $0.50)
+            bot._close_on = lambda tk, dday: 103.5
+            bot.track(ts=day + pd.Timedelta(hours=16, minutes=15))
+            df = bot.load_tickets()
+            t3 = df[df["reason"] == "Lottery Ticket #3"].iloc[0]
+            assert t3["status"] == "time" and t3["sell_price"] == 0.5 and "#3 (bought 3:50 pm)" in sent[-1]
+            done = df[df["status"].isin(bot.FINISHED)]
+            lines = lottery.day_lines(done[done["date"] == today], plain.pnl)
+            assert lines[0].startswith("🎰 Lottery Tickets today: 3, 2 won") and "#2 (bought 10:15 am)" in lines[1]
+            board = plain.scoreboard(done)
+            assert board[-1].startswith("🎰 Lottery Ticket (separate): 3 tickets, 1 hit 5x")
+            assert round(coach.r_of(df[df["reason"] == "Lottery Ticket #1"].iloc[0]), 2) == -1.0
+        finally:
+            C.LOTTERY_ON = False
+            bot._close_on = _real_close_on
+            os.chdir(old)
+
+
+def test_lottery_quiet_when_nothing_ends_today():
+    sent = []
+    old = os.getcwd()
+    C.LOTTERY_ON = True
+    with tempfile.TemporaryDirectory() as d:
+        os.chdir(d)
+        try:
+            spy = fake_bars([100.0] * 6 + [100 + 0.2 * i for i in range(1, 40)])
+            ts = spy.index[-1].normalize() + pd.Timedelta(hours=10, minutes=30)
+            bot.data.intraday = lambda tickers, **k: {"SPY": spy}
+            bot.send = lambda text: sent.append(text) or True
+            bot.lottery_run(ts=ts, get_dates=lambda t: ["2099-01-01"], get_chain=lambda *a: _cheap_chain("call"))
+            assert not sent and not len(bot.load_tickets())            # no spam: nothing sent, nothing saved
+        finally:
+            C.LOTTERY_ON = False
             os.chdir(old)
 
 
