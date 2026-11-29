@@ -17,7 +17,8 @@ BADGE = {BENCHED: "🪑 benched", TRUSTED: "⭐ trusted", LEARNING: "🌱 learni
 
 def r_of(t):
     """One ticket's score: dollars won/lost divided by what the stop would lose (1R)."""
-    risk = float(t["buy_price"]) * 100 * C.STOP_PCT / 100 + 2 * C.FEE_PER_CONTRACT
+    stop = 100 if str(t.get("skill")) == C.LOTTERY_NAME else C.STOP_PCT   # a lottery ticket risks all of it
+    risk = float(t["buy_price"]) * 100 * stop / 100 + 2 * C.FEE_PER_CONTRACT
     return plain.pnl(t) / risk if risk > 0 else 0.0
 
 

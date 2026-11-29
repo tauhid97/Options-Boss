@@ -158,7 +158,7 @@ def closed(t):
             f"We {face} {money(abs(p))} (pretend money, 1 contract). Practice only!")
 
 
-def night(today, everything, no_buys=()):
+def night(today, everything, no_buys=(), lotto=()):
     lines = ["🌙 Report card", ""]
     if not len(today):
         lines += ["No tickets today.", ""]
@@ -170,6 +170,7 @@ def night(today, everything, no_buys=()):
             lines.append(f"{'🎉' if p > 0 else '😢'} {t['ticker']} {kind}: {'won' if p > 0 else 'lost'} {money(abs(p))}")
         lines.append(f"Today's total: {'+' if today_total(today) >= 0 else '-'}{money(abs(today_total(today)))}")
         lines.append("")
+    lines += list(lotto) + ([""] if lotto else [])
     lines += [f"🙅 {x}" for x in no_buys]
     if no_buys:
         lines.append("")
@@ -202,6 +203,13 @@ def today_total(df):
 
 
 def scoreboard(done):
+    from . import lottery
+    if len(done) and (done["skill"] == C.LOTTERY_NAME).any():
+        return _scoreboard(done[done["skill"] != C.LOTTERY_NAME]) + [lottery.score_line(done)]
+    return _scoreboard(done)
+
+
+def _scoreboard(done):
     if not len(done):
         return ["🏆 Scoreboard: no finished tickets yet.", "Everything is PRACTICE - pretend money."]
     wins = sum(pnl(t) > 0 for _, t in done.iterrows())

@@ -50,11 +50,18 @@ def tickets_text(df):
     wait = df[df["status"] == "waiting"] if len(df) else df
     if not len(open_) and not len(wait):
         return "No practice tickets open right now."
+    lotto = open_[open_["skill"] == C.LOTTERY_NAME] if len(open_) else open_
+    open_ = open_[open_["skill"] != C.LOTTERY_NAME] if len(open_) else open_
     lines = [f"Open practice tickets ({len(open_)}):", ""] if len(open_) else []
     for _, t in open_.iterrows():
         kind = "Call" if t["side"] == "call" else "Put"
         lines.append(f"{t['ticker']} {kind} {plain.strike(t['strike'])}, ends {plain.day(t['expiry'])}")
-        lines.append(f"   Bought {plain.money(t['buy_price'])} | Win {plain.money(t['target'])} | Stop {plain.money(t['stop'])}")
+        lines.append(f"   Bought {plain.money(t['buy_price'])} | Win {plain.money(t['target'])} | "
+                     f"Stop {plain.money(t['stop'])}")
+    if len(lotto):
+        nums = ", ".join(str(t["reason"]).rsplit(" ", 1)[-1] for _, t in lotto.iterrows())
+        lines.append(f"🎰 {len(lotto)} lottery ticket{'s' if len(lotto) > 1 else ''} open ({nums}), "
+                     "no stop, sell at 5x or 3:45 pm")
     if len(wait):
         lines.append(f"👀 Waiting for their buy price: " + ", ".join(
             f"{t['ticker']} {plain.price(t['wait_price'])}" for _, t in wait.iterrows()))

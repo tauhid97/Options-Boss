@@ -20,6 +20,7 @@ def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "run"
     if cmd == "run":
         for name, job in [("Selling check", bot.track), ("Ticket scan", bot.scan),
+                          ("Lottery Ticket", bot.lottery_run),
                           ("Day-trade picks", bot.copy_picks), ("Buy-price check", bot.watch),
                           ("Report card", bot.night), ("Scoreboard page", report.build),
                           ("Commands", commands.handle)]:

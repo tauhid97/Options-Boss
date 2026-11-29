@@ -72,6 +72,8 @@ def bought_today(df, day, skill_name=None, style=None):
     m = (df["date"] == day) & df["status"].isin(["open"] + FINISHED)
     if skill_name is not None:
         m &= df["skill"] == skill_name
+    else:
+        m &= df["skill"] != C.LOTTERY_NAME            # the Lottery Ticket doesn't use up the daily limit
     if style is not None:
         m &= df["style"].fillna("full") == style if "style" in df else (style == "full")
     return int(m.sum())

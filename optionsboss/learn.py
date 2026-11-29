@@ -273,7 +273,7 @@ def backfill(df, ts, get_bars=None):
         df["notes"] = None
     df["notes"] = df["notes"].astype("object")
     old = (pd.Timestamp(ts).tz_localize(None) - pd.Timedelta(days=55)).strftime("%Y-%m-%d")
-    need = df[df["status"].isin(["target", "stop", "time"]) & df["notes"].isna()
+    need = df[df["status"].isin(["target", "stop", "time"]) & df["notes"].isna() & (df["skill"] != C.LOTTERY_NAME)
               & (df["date"] >= old) & df["sent_at"].notna()]
     if not len(need):
         return 0
@@ -299,7 +299,7 @@ def weekly(ts, send, get_bars=None):
             bot.save_tickets(df)
     except Exception as e:
         print("Notes for older tickets skipped:", e)
-    done = df[df["status"].isin(bot.FINISHED)] if len(df) else df
+    done = df[df["status"].isin(bot.FINISHED) & (df["skill"] != C.LOTTERY_NAME)] if len(df) else df
     send(lesson(done))
     state["lesson"] = week
     bot._save_state(state)

@@ -74,3 +74,18 @@ LEARN_MIN_GROUP = 8            # a pattern needs at least 8 live tickets
 LEARN_WORSE_BY = 0.30          # ...that lost, and did at least 0.30R worse than all the other tickets
 LEARN_PAST_MIN = 15            # ...and the same pattern needs 15+ past tickets that also lost
 LEARNED_RULES_FILE = "data/learned_rules.json"
+
+# --- 🎰 Lottery Ticket (2026-11-29, Boss's idea): its OWN separate skill, PRACTICE only ---
+# Every 15-minute check, 9:30 am-4 pm: 1 cheap SPY ticket ($5 or less) that ends THE SAME DAY,
+# the same way SPY is moving, numbered #1, #2, ... Sell at 5x, otherwise ride to 3:45 pm (usually $0).
+# 2-year past test (estimated prices): every buy time lost every year (all slots together about -$12,600).
+# Kept apart: not in the main scoreboard total, the 12-a-day limit, or the Pattern Notebook.
+LOTTERY_ON = True
+LOTTERY_NAME = "Lottery Ticket"
+LOTTERY_TICKER = "SPY"
+LOTTERY_MAX_ASK = 0.05         # $0.05 a share = $5 for 1 contract
+LOTTERY_TARGET_X = 5           # sell when it's worth 5x what we paid
+LOTTERY_SELL_BY = "15:45"      # sell whatever is left at 3:45 pm (no safety sell: all-or-nothing)
+LOTTERY_FROM = "09:30"         # buy a new lottery ticket at EVERY 15-minute check from 9:30 am...
+LOTTERY_UNTIL = "16:00"        # ...until 4 pm (about 25 a day; Boss's choice 2026-11-29)
+LOTTERY_SETTLE = "16:15"       # tickets bought after 3:45 ride to the 4 pm close, settled here

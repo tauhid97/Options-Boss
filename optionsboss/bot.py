@@ -5,7 +5,7 @@ import os
 import pandas as pd
 
 from . import config as C
-from . import coach, copycat, data, learn, plain, skill, ticket
+from . import coach, copycat, data, learn, lottery, plain, skill, ticket
 from .notify import send
 
 COLS = ["date", "sent_at", "skill", "ticker", "side", "wait_type", "wait_price", "expiry", "strike", "symbol",
@@ -85,6 +85,39 @@ def scan(ts=None, force=False):
     _save_state(state)
 
 
+def lottery_run(ts=None, get_dates=None, get_chain=None):
+    """🎰 Every 15-minute check, 9:30 am-4 pm ET: pretend-buy one cheap SPY ticket ending today (its own skill)."""
+    ts = (ts or now()).floor("min")
+    hm, day = ts.strftime("%H:%M"), ts.strftime("%Y-%m-%d")
+    if not C.LOTTERY_ON or ts.weekday() >= 5 or not (C.LOTTERY_FROM <= hm < C.LOTTERY_UNTIL):
+        return
+    state = _state()
+    slot = f"{day} {ts.floor('15min'):%H:%M}"
+    if state.get("lottery_slot") == slot:
+        return                                       # already bought one in this 15 minutes
+    bars = data.intraday([C.LOTTERY_TICKER]).get(C.LOTTERY_TICKER)
+    if bars is None or not len(bars) or bars.index.max().normalize() != ts.normalize():
+        print("Lottery Ticket: no SPY data for today (holiday or data down).")
+        return
+    state["lottery_slot"] = slot
+    _save_state(state)
+    try:
+        t, why = lottery.choose(bars, ts, (get_dates or data.expirations)(C.LOTTERY_TICKER), get_chain or data.chain)
+    except Exception as e:
+        t, why = None, "no_cheap"
+        print("Lottery Ticket skipped:", e)
+    if not t:
+        print(f"Lottery Ticket {hm}: none, {lottery.WHY[why]}.")
+        return
+    df = load_tickets()
+    n = int(((df["skill"] == lottery.NAME) & (df["date"] == day)).sum()) + 1 if len(df) else 1
+    row = {"date": day, "sent_at": ts.isoformat(), "skill": lottery.NAME, "ticker": C.LOTTERY_TICKER,
+           "reason": f"Lottery Ticket #{n}", "style": "lottery", "status": "open", **t}
+    df = pd.concat([df, pd.DataFrame([row])], ignore_index=True) if len(df) else pd.DataFrame([row])
+    save_tickets(df)
+    send(lottery.message(t, ts, n))
+
+
 def copy_picks(ts=None):
     """11:00 am-1 pm ET, once a day: copy the day-trade bot's picks and start watching them."""
     ts = (ts or now()).floor("min")
@@ -135,16 +168,29 @@ def track(ts=None):
     if not len(open_):
         return
     hm = ts.strftime("%H:%M")
+    lotto_done = []                                     # 🎰 end-of-day sells go out together in one message
     for i, t in open_.iterrows():
         if hm < "09:45" or ts.weekday() >= 5:
             continue
-        q = data.quote(t["ticker"], t["expiry"], t["side"], t["symbol"])
         late = t["date"] < ts.strftime("%Y-%m-%d")      # a ticket from an earlier day never stays open
-        res = check(t, q, "23:59" if late else hm) if q else None
+        if lottery.is_lottery(t):
+            late = late or hm >= C.LOTTERY_SETTLE       # after the 4 pm close: worth what SPY closed at
+            q = None if late else data.quote(t["ticker"], t["expiry"], t["side"], t["symbol"])
+            res = lottery.check(t, q, hm, late, _close_on(t["ticker"], t["date"]) if late else None)
+        else:
+            q = data.quote(t["ticker"], t["expiry"], t["side"], t["symbol"])
+            res = check(t, q, "23:59" if late else hm) if q else None
         if res:
             df.at[i, "status"], df.at[i, "sell_price"] = res[0], round(res[1], 2)
             df.at[i, "sold_at"] = ts.isoformat()
-            send(plain.closed(df.loc[i]))
+            if not lottery.is_lottery(t):
+                send(plain.closed(df.loc[i]))
+            elif res[0] == "target":
+                send(lottery.closed(df.loc[i], plain.pnl(df.loc[i])))
+            else:
+                lotto_done.append(df.loc[i])
+    if lotto_done:
+        send(lottery.closed_batch(lotto_done, plain.pnl))
     save_tickets(df)
 
 
@@ -161,10 +207,21 @@ def night(ts=None):
     todays = done[done["date"] == today] if len(done) else done
     other = df[(df["date"] == today) & df["status"].isin(["skipped", "missed"])] if len(df) else df
     no_buys = [f"{t['ticker']} ({t['skill']}): {t['note']}" for _, t in other.iterrows()]
-    send(plain.night(todays, done, no_buys))
+    lotto = lottery.day_lines(todays, plain.pnl)
+    todays = todays[todays["skill"] != lottery.NAME] if len(todays) else todays
+    send(plain.night(todays, done, no_buys, lotto))
     state["night"] = today
     _save_state(state)
     learn.weekly(ts, send)                     # Fridays: 🧠 What I learned this week
+
+
+def _close_on(ticker, day):
+    """The stock's closing price on one day (for a lottery ticket the bot didn't sell in time), or None."""
+    c = data.daily([ticker], period="1mo").get(ticker)
+    if c is None:
+        return None
+    c = c[c.index == pd.Timestamp(day).normalize()]
+    return float(c.iloc[0]) if len(c) else None
 
 
 def _state():
