@@ -116,7 +116,8 @@ def test_full_day_on_paper(monkeypatch=None):
             bot.track(ts=day + pd.Timedelta(hours=11))
             assert "reached the win price" in sent[-1]
             bot.night(ts=day + pd.Timedelta(hours=16, minutes=30))
-            assert "Report card" in sent[-1] and "won" in sent[-1]
+            assert "Report card" in sent[-2] and "won" in sent[-2]
+            assert "Best time to buy" in sent[-1] and "not enough finished tickets yet" in sent[-1]
             n = len(sent)
             bot.night(ts=day + pd.Timedelta(hours=16, minutes=45))   # only once a night
             assert len(sent) == n
@@ -209,7 +210,7 @@ def test_full_day_with_a_day_trade_pick():
             bot.track(ts=at(13, 0))
             assert "hit the stop" in sent[-1]
             bot.night(ts=at(16, 30))
-            assert "Coach" in sent[-1] and "VWAP Pullback: 1 ticket, 0 won" in sent[-1]
+            assert "Coach" in sent[-2] and "VWAP Pullback: 1 ticket, 0 won" in sent[-2]
             df = bot.load_tickets()
             assert list(df["status"]) == ["stop"]
         finally:
@@ -328,8 +329,9 @@ def test_pattern_notes_are_written():
     ts = aapl.index[-1].normalize() + pd.Timedelta(hours=10, minutes=30)
     n = learn.parse(learn.notes(aapl, spy, "call", ts, 2.0))
     assert n == {"time": "early", "side": "call", "market": "against", "moved": "1-3%", "gap": "none",
-                 "busy": "busy", "price": "$100-300"}, n
-    assert learn.parse(learn.notes(None, None, "put", ts + pd.Timedelta(hours=3))) == {"time": "afternoon", "side": "put"}
+                 "busy": "busy", "price": "$100-300", "hour": "10"}, n
+    assert learn.parse(learn.notes(None, None, "put", ts + pd.Timedelta(hours=3))) == {"time": "afternoon", "side": "put",
+                                                                                       "hour": "13"}
 
 
 def _finished(pattern_rs):
@@ -539,6 +541,126 @@ def test_lottery_quiet_when_nothing_ends_today():
         finally:
             C.LOTTERY_ON = False
             os.chdir(old)
+
+
+
+def _by_hour(hour_rs, skill="Morning Breakout"):
+    """Fake finished tickets bought at given hours: [(hour, R), ...]."""
+    rows = []
+    stop = 100 if skill == C.LOTTERY_NAME else C.STOP_PCT
+    for i, (h, r) in enumerate(hour_rs):
+        risk = 1.0 * 100 * stop / 100 + 2 * C.FEE_PER_CONTRACT
+        rows.append({"date": "2026-11-0%d" % (1 + i % 9), "skill": skill, "status": "time",
+                     "sent_at": f"2026-11-0{1 + i % 9}T{int(h):02d}:15:00-05:00", "buy_price": 1.0,
+                     "sell_price": 1.0 + (r * risk + 2 * C.FEE_PER_CONTRACT) / 100})
+    return pd.DataFrame(rows)
+
+
+def _past(bad_hour, bad_r, hours):
+    return pd.DataFrame([{"hour": h, "r": bad_r if h == bad_hour else 0.1} for h in hours for _ in range(20)])
+
+
+def test_daily_learns_the_losing_buy_hour_and_unlearns_it():
+    old = os.getcwd()
+    with tempfile.TemporaryDirectory() as d:
+        os.chdir(d)
+        try:
+            main = ["10", "11", "12", "13"]
+            lots = ["9", "10", "11", "12", "13", "14", "15"]
+            # 1 pm tickets keep losing; 🎰 2 pm lottery tickets keep losing too
+            done = pd.concat([_by_hour([("13", -0.8)] * 10 + [(h, 0.4) for h in ["10", "11", "12"] for _ in range(6)]),
+                              _by_hour([("14", -1.0)] * 10 + [(h, 0.2) for h in ["10", "11"] for _ in range(6)],
+                                       C.LOTTERY_NAME)], ignore_index=True)
+            past = {"main": _past("13", -0.5, main), "lottery": _past("14", -0.9, lots)}
+            # night 1: learns ONE rule only (1 pm), the lottery one waits
+            text = "\n".join(learn.daily(pd.Timestamp("2026-11-09 16:30", tz=NY), done, past))
+            assert "⏰ Tickets best buy time: 10-11 am" in text and "Worst: 1-2 pm" in text, text
+            assert "Today I learned: Tickets bought at 1-2 pm keep losing" in text
+            assert "Starting tomorrow I skip 1-2 pm. (/forget to undo)" in text
+            assert "Lottery tickets bought" not in text
+            assert learn.blocked("side=call;hour=13") and not learn.blocked("side=call;hour=12")
+            assert not learn.blocked("hour=13", "lottery")              # main rule doesn't touch 🎰
+            # night 2: now the lottery's 2 pm gets its rule
+            text = "\n".join(learn.daily(pd.Timestamp("2026-11-10 16:30", tz=NY), done, past))
+            assert "Today I learned: 🎰 Lottery tickets bought at 2-3 pm keep losing" in text, text
+            assert learn.blocked("hour=14", "lottery") and not learn.blocked("hour=14")
+            # night 3: 12 pm starts losing too, but 3 hours must stay open -> no new main rule
+            worse = pd.concat([done, _by_hour([("12", -2.0)] * 20)], ignore_index=True)
+            past["main"] = pd.concat([past["main"], _past("12", -0.8, ["12"])], ignore_index=True)
+            text = "\n".join(learn.daily(pd.Timestamp("2026-11-11 16:30", tz=NY), worse, past))
+            assert "Today I learned" not in text and not learn.blocked("hour=12"), text
+            rules = learn._load()["rules"]
+            assert len([r for r in rules if r.get("group", "main") == "main"]) == 1
+            # /rules shows them
+            assert "learned by itself" in learn.answer("/rules") and "skip buying tickets at 1-2 pm" in learn.answer("/rules")
+            # night 4: past prices at 1 pm are fine again -> buys at 1 pm again by itself
+            past["main"] = _past("13", 0.3, main)
+            text = "\n".join(learn.daily(pd.Timestamp("2026-11-12 16:30", tz=NY), done, past))
+            assert "🔓 1-2 pm isn't losing on the past prices anymore" in text, text
+            assert not learn.blocked("hour=13") and learn.blocked("hour=14", "lottery")
+            # /forget the lottery rule -> never learned again
+            assert "Forgot the newest rule: skip buying 🎰 Lottery tickets at 2-3 pm" in learn.answer("/forget")
+            text = "\n".join(learn.daily(pd.Timestamp("2026-11-13 16:30", tz=NY), done, past))
+            assert not learn.blocked("hour=14", "lottery") and "Lottery tickets bought" not in text, text
+            # no download when the past check isn't needed: few tickets -> just the ⏰ lines
+            os.remove(C.LEARNED_RULES_FILE)
+            learn.PAST["main"] = learn.PAST["lottery"] = lambda: 1 / 0
+            text = "\n".join(learn.daily(pd.Timestamp("2026-11-13 16:30", tz=NY), done.head(3), {}))
+            assert "not enough finished tickets yet" in text and "Today I learned" not in text
+        finally:
+            learn.PAST = {"main": learn.past_hours_main, "lottery": learn.past_hours_lottery}
+            os.chdir(old)
+
+
+def test_never_closes_every_hour():
+    old = os.getcwd()
+    with tempfile.TemporaryDirectory() as d:
+        os.chdir(d)
+        try:
+            lots = C.LEARN_HOURS["lottery"]
+            past = {"main": pd.DataFrame(columns=["hour", "r"]), "lottery": pd.DataFrame(
+                [{"hour": h, "r": -0.2 - 0.1 * i} for i, h in enumerate(lots) for _ in range(20)])}
+            done = _by_hour([(h, -0.1 - 0.4 * i) for i, h in enumerate(lots) for _ in range(10)], C.LOTTERY_NAME)
+            for night in range(10):        # 10 nights in a row, every hour looks bad
+                learn.daily(pd.Timestamp("2026-11-09 16:30", tz=NY) + pd.Timedelta(days=night), done, past)
+            skipped = [r["value"] for r in learn._load()["rules"]]
+            assert len(lots) - len(skipped) == C.LEARN_KEEP_OPEN, skipped
+            assert all(not learn.blocked(f"hour={h}", "lottery") for h in lots if h not in skipped)
+        finally:
+            os.chdir(old)
+
+
+def test_lottery_skips_a_learned_hour_and_saves_notes():
+    sent = []
+    old = os.getcwd()
+    C.LOTTERY_ON = True
+    with tempfile.TemporaryDirectory() as d:
+        os.chdir(d)
+        try:
+            spy = fake_bars([100.0] * 6 + [100 + 0.2 * i for i in range(1, 40)])
+            day = spy.index[-1].normalize()
+            bot.data.intraday = lambda tickers, **k: {"SPY": spy}
+            bot.send = lambda text: sent.append(text) or True
+            learn._save({"rules": [{"key": "hour", "value": "10", "group": "lottery", "auto": True}],
+                         "waiting": None, "declined": []})
+            args = dict(get_dates=lambda t: [f"{day:%Y-%m-%d}"], get_chain=lambda t, e, s: _cheap_chain(s))
+            bot.lottery_run(ts=day + pd.Timedelta(hours=10, minutes=30), **args)
+            assert not sent and not len(bot.load_tickets())             # 10 am is skipped, quietly
+            bot.lottery_run(ts=day + pd.Timedelta(hours=11, minutes=0), **args)
+            df = bot.load_tickets()
+            assert len(sent) == 1 and len(df) == 1 and "hour=11" in df["notes"].iloc[0]
+        finally:
+            C.LOTTERY_ON = False
+            os.chdir(old)
+
+
+def test_lottery_past_prices_give_hours_and_scores():
+    spy = fake_bars([100.0] * 6 + [100 + 0.1 * i for i in range(1, 80)], days=2)
+    vix = spy.copy()
+    vix[["Open", "High", "Low", "Close"]] = 15.0
+    tab = backtest.lottery_past(spy, vix)
+    assert set(tab["hour"]) == set(C.LEARN_HOURS["lottery"]), set(tab["hour"])
+    assert len(tab) == 3 * 26 and tab["r"].min() >= -1.1 and tab["r"].max() > 0   # the rising day wins some
 
 
 if __name__ == "__main__":
