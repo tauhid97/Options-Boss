@@ -1,8 +1,12 @@
 name: Options Boss
 
+# Keep-awake: GitHub's own timer often skips runs, so each run STAYS AWAKE and checks every
+# 15 minutes by itself. After ~5.5 hours it starts its own next run (passes the baton).
+# The hourly timer below is only a backup, to restart the chain if the baton ever drops.
+
 on:
   schedule:
-    - cron: "*/15 13-21 * * 1-5"   # every 15 minutes on weekdays, ~9 am to 5 pm New York time (GitHub can run a bit late)
+    - cron: "7 * * * *"   # backup wake-up, every hour (GitHub can run late or skip some)
   workflow_dispatch:
     inputs:
       task:
@@ -10,9 +14,13 @@ on:
         type: choice
         options: [run, hello, backtest, scoreboard, report]
         default: run
+      minutes:
+        description: "How long this run stays awake (minutes). Leave as is."
+        default: "330"
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: options-boss
@@ -21,7 +29,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,16 +37,38 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Run
+      - name: Run (stays awake, checks every 15 minutes)
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python main.py ${{ github.event.inputs.task || 'run' }}
-      - name: Save results
+          TASK: ${{ github.event.inputs.task || 'run' }}
+          AWAKE_MIN: ${{ github.event.inputs.minutes || '330' }}
         run: |
           git config user.name "options-boss-bot"
           git config user.email "options-boss-bot@users.noreply.github.com"
-          mkdir -p data docs
-          git add -A data docs
-          git diff --cached --quiet || git commit -m "Update Options Boss $(date -u +%FT%H:%M)"
-          git pull --rebase --quiet && git push
+          save() {
+            mkdir -p data docs
+            git add -A data docs
+            git diff --cached --quiet || git commit -q -m "Update Options Boss $(date -u +%FT%H:%M)"
+            git pull --rebase -q && git push -q || echo "save skipped this time"
+          }
+          if [ "$TASK" != "run" ]; then
+            python main.py "$TASK"
+            save
+            exit 0
+          fi
+          end=$(( $(date +%s) + AWAKE_MIN * 60 ))
+          while true; do
+            echo "== check at $(TZ=America/New_York date '+%a %H:%M') New York time"
+            python main.py run || echo "this check had a hiccup"
+            save
+            now=$(date +%s)
+            next=$(( (now / 900 + 1) * 900 ))      # the next :00, :15, :30 or :45
+            if [ "$next" -ge "$end" ]; then break; fi
+            sleep $(( next - now ))
+          done
+      - name: Pass the baton (start the next run)
+        if: always() && (github.event.inputs.task || 'run') == 'run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run run.yml --repo "$GITHUB_REPOSITORY" --ref main -f task=run
