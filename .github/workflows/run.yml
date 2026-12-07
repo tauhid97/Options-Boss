@@ -32,6 +32,8 @@ jobs:
     timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history, so saves never get stuck
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -50,15 +52,24 @@ jobs:
             mkdir -p data docs
             git add -A data docs
             git diff --cached --quiet || git commit -q -m "Update Options Boss $(date -u +%FT%H:%M)"
-            git pull --rebase -q && git push -q || echo "save skipped this time"
+            if ! { git pull --rebase -q origin main && git push -q origin HEAD:main; }; then
+              if stuck; then git rebase --abort; git reset -q --hard origin/main; echo "save clashed: kept GitHub's copy"
+              else echo "save skipped this time (will try again)"; fi
+            fi
+          }
+          stuck() { [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; }
+          sync() {   # start every check from the newest copy on GitHub (a late-starting run begins with an old one)
+            git pull --rebase --autostash -q origin main || { stuck && { git rebase --abort; git reset -q --hard origin/main; }; echo "sync skipped this time"; }
           }
           if [ "$TASK" != "run" ]; then
+            sync
             python main.py "$TASK"
             save
             exit 0
           fi
           end=$(( $(date +%s) + AWAKE_MIN * 60 ))
           while true; do
+            sync
             echo "== check at $(TZ=America/New_York date '+%a %H:%M') New York time"
             python main.py run || echo "this check had a hiccup"
             save
