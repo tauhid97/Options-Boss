@@ -205,3 +205,4 @@ date,sent_at,skill,ticker,side,wait_type,wait_price,expiry,strike,symbol,stock_p
 2026-12-07,2026-12-07T10:30:00-05:00,VWAP Pullback,V,call,buy_limit,436.95,,,,,,,,"It's having a good day and dipped to its average price, like a sale.",skipped,,,"no ticket was popular enough, close enough, and under $1,000",,
 2026-12-07,2026-12-07T10:30:00-05:00,Relative Strength,CSCO,call,buy_stop,114.08,,,,,,,,It's going UP while the rest of the market isn't.,waiting,,,,,
 2026-12-07,2026-12-07T10:30:00-05:00,Relative Strength,CHWY,call,buy_stop,20.94,,,,,,,,It's going UP while the rest of the market isn't.,waiting,,,,,
+2026-12-07,2026-12-07T11:15:00-05:00,Lottery Ticket,SPY,put,,,2026-12-07,708.0,SPY261207P00708000,721.49,0.05,0.25,0.0,Lottery Ticket #7,open,,,,lottery,time=midday;side=put;market=with;moved=under 1%;gap=with;busy=quiet;price=under $100;hour=11
