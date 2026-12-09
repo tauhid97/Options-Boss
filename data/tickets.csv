@@ -259,3 +259,13 @@ date,sent_at,skill,ticker,side,wait_type,wait_price,expiry,strike,symbol,stock_p
 2026-12-09,2026-12-09T10:15:00-05:00,Lottery Ticket,SPY,call,,,2026-12-09,742.0,SPY261209C00742000,727.07,0.05,0.25,0.0,Lottery Ticket #2,open,,,,lottery,time=early;side=call;market=with;moved=under 1%;gap=none;busy=quiet;price=under $100;hour=10
 2026-12-09,2026-12-09T10:30:00-05:00,Lottery Ticket,SPY,call,,,2026-12-09,742.0,SPY261209C00742000,724.75,0.05,0.25,0.0,Lottery Ticket #3,open,,,,lottery,time=early;side=call;market=flat;moved=under 1%;gap=none;busy=quiet;price=under $100;hour=10
 2026-12-09,2026-12-09T10:45:00-05:00,Lottery Ticket,SPY,call,,,2026-12-09,740.0,SPY261209C00740000,725.11,0.05,0.25,0.0,Lottery Ticket #4,open,,,,lottery,time=early;side=call;market=flat;moved=under 1%;gap=none;busy=quiet;price=under $100;hour=10
+2026-12-09,2026-12-09T10:30:00-05:00,ORB Stocks in Play,CHWY,call,buy_stop,26.41,,,,,,,,"Everyone is crowding into it today, and it broke out of its morning box.",skipped,,,there was no ticket ending 2-10 days from now,,
+2026-12-09,2026-12-09T10:30:00-05:00,ORB Stocks in Play,LULU,call,buy_stop,98.01,,,,,,,,"Everyone is crowding into it today, and it broke out of its morning box.",waiting,,,,,
+2026-12-09,2026-12-09T10:30:00-05:00,Oversold Bounce,AI,call,buy_stop,5.91,,,,,,,,"A big stock fell too far, too fast, and is bouncing back.",waiting,,,,,
+2026-12-09,2026-12-09T10:30:00-05:00,NR7 Breakout,HD,call,buy_stop,352.01,,,,,,,,"It barely moved yesterday, like a squished spring. Springs jump.",waiting,,,,,
+2026-12-09,2026-12-09T10:30:00-05:00,NR7 Breakout,CMG,call,buy_stop,40.1,,,,,,,,"It barely moved yesterday, like a squished spring. Springs jump.",skipped,,,there was no ticket ending 2-10 days from now,,
+2026-12-09,2026-12-09T10:30:00-05:00,MA20 Reclaim,MU,call,buy_stop,731.01,,,,,,,,It climbed back above its 'normal' line. Buyers are back.,skipped,,,there was no ticket ending 2-10 days from now,,
+2026-12-09,2026-12-09T10:30:00-05:00,MA20 Reclaim,GME,call,buy_stop,26.35,,,,,,,,It climbed back above its 'normal' line. Buyers are back.,skipped,,,there was no ticket ending 2-10 days from now,,
+2026-12-09,2026-12-09T10:30:00-05:00,VWAP Pullback,NU,call,buy_limit,12.84,,,,,,,,"It's having a good day and dipped to its average price, like a sale.",skipped,,,there was no ticket ending 2-10 days from now,,
+2026-12-09,2026-12-09T10:30:00-05:00,VWAP Pullback,HOOD,call,buy_limit,72.28,,,,,,,,"It's having a good day and dipped to its average price, like a sale.",skipped,,,there was no ticket ending 2-10 days from now,,
+2026-12-09,2026-12-09T10:30:00-05:00,Relative Strength,DAL,call,buy_stop,82.1,,,,,,,,It's going UP while the rest of the market isn't.,waiting,,,,,
