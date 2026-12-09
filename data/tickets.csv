@@ -271,3 +271,4 @@ date,sent_at,skill,ticker,side,wait_type,wait_price,expiry,strike,symbol,stock_p
 2026-12-09,2026-12-09T10:30:00-05:00,Relative Strength,DAL,call,buy_stop,82.1,,,,,,,,It's going UP while the rest of the market isn't.,waiting,,,,,
 2026-12-09,2026-12-09T11:15:00-05:00,Lottery Ticket,SPY,call,,,2026-12-09,740.0,SPY261209C00740000,724.95,0.05,0.25,0.0,Lottery Ticket #5,open,,,,lottery,time=midday;side=call;market=flat;moved=under 1%;gap=none;busy=quiet;price=under $100;hour=11
 2026-12-09,2026-12-09T11:30:00-05:00,Lottery Ticket,SPY,call,,,2026-12-09,740.0,SPY261209C00740000,724.34,0.05,0.25,0.0,Lottery Ticket #6,open,,,,lottery,time=midday;side=call;market=flat;moved=wrong way;gap=none;busy=quiet;price=under $100;hour=11
+2026-12-09,2026-12-09T11:45:00-05:00,Lottery Ticket,SPY,call,,,2026-12-09,740.0,SPY261209C00740000,724.35,0.05,0.25,0.0,Lottery Ticket #7,open,,,,lottery,time=midday;side=call;market=flat;moved=under 1%;gap=none;busy=quiet;price=under $100;hour=11
