@@ -300,3 +300,4 @@ date,sent_at,skill,ticker,side,wait_type,wait_price,expiry,strike,symbol,stock_p
 2026-12-10,2026-12-10T10:30:00-05:00,Oversold Bounce,PATH,call,buy_stop,9.88,,,,,,,,"A big stock fell too far, too fast, and is bouncing back.",waiting,,,,,
 2026-12-10,2026-12-10T11:15:00-05:00,Lottery Ticket,SPY,put,,,2026-12-10,691.0,SPY261210P00691000,712.99,0.05,0.25,0.0,Lottery Ticket #7,open,,,,lottery,time=midday;side=put;market=with;moved=1-3%;gap=with;busy=normal;price=under $100;hour=11
 2026-12-10,2026-12-10T11:30:00-05:00,Lottery Ticket,SPY,put,,,2026-12-10,693.0,SPY261210P00693000,711.82,0.05,0.25,0.0,Lottery Ticket #8,open,,,,lottery,time=midday;side=put;market=with;moved=1-3%;gap=with;busy=normal;price=under $100;hour=11
+2026-12-10,2026-12-10T11:45:00-05:00,Lottery Ticket,SPY,put,,,2026-12-10,694.0,SPY261210P00694000,709.97,0.05,0.25,0.0,Lottery Ticket #9,open,,,,lottery,time=midday;side=put;market=with;moved=1-3%;gap=with;busy=normal;price=under $100;hour=11
