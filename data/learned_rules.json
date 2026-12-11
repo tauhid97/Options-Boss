@@ -1,6 +1,13 @@
 {
  "rules": [],
- "waiting": null,
+ "waiting": {
+  "key": "price",
+  "value": "under $100",
+  "n": 10,
+  "avg": -0.17,
+  "past_n": 51,
+  "past_avg": -0.15
+ },
  "declined": [
   {
    "key": "time",
