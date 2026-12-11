@@ -327,7 +327,7 @@ date,sent_at,skill,ticker,side,wait_type,wait_price,expiry,strike,symbol,stock_p
 2026-12-11,2026-12-11T10:30:00-05:00,Oversold Bounce,OXY,call,buy_stop,50.59,,,,,,,,"A big stock fell too far, too fast, and is bouncing back.",waiting,,,,,
 2026-12-11,2026-12-11T10:30:00-05:00,Gap-Down Bounce,CVX,call,buy_stop,202.16,,,,,,,,It fell off a cliff overnight and is bouncing back up.,waiting,,,,,
 2026-12-11,2026-12-11T10:30:00-05:00,Oversold Bounce,HAL,call,buy_stop,29.14,,,,,,,,"A big stock fell too far, too fast, and is bouncing back.",waiting,,,,,
-2026-12-11,2026-12-11T11:00:00-05:00,ORB Stocks in Play,AVGO,call,buy_stop,338.01,2026-12-14,350.0,AVGO261214C00350000,345.69,2.41,3.37,1.81,"Everyone is crowding into it today, and it broke out of its morning box.",open,,,,full,time=midday;side=call;market=with;moved=3%+;gap=with;busy=busy;price=$100-300;hour=11
+2026-12-11,2026-12-11T11:00:00-05:00,ORB Stocks in Play,AVGO,call,buy_stop,338.01,2026-12-14,350.0,AVGO261214C00350000,345.69,2.41,3.37,1.81,"Everyone is crowding into it today, and it broke out of its morning box.",target,4.95,2026-12-11T11:15:01.417301-05:00,,full,time=midday;side=call;market=with;moved=3%+;gap=with;busy=busy;price=$100-300;hour=11
 2026-12-11,2026-12-11T10:30:00-05:00,Beaten-Down Turnaround,NVDA,call,buy_stop,126.49,,,,,,,,It's been losing for months and is starting to bounce back.,waiting,,,,,
 2026-12-11,2026-12-11T11:00:00-05:00,Beaten-Down Turnaround,BIDU,call,buy_stop,65.92,2026-12-18,62.0,BIDU261218C00062000,66.1,4.8,6.72,3.6,It's been losing for months and is starting to bounce back.,open,,,,full,time=midday;side=call;market=with;moved=3%+;gap=with;busy=busy;price=$300+;hour=11
 2026-12-11,2026-12-11T10:30:00-05:00,Beaten-Down Turnaround,GOOGL,call,buy_stop,269.41,,,,,,,,It's been losing for months and is starting to bounce back.,waiting,,,,,
@@ -338,3 +338,4 @@ date,sent_at,skill,ticker,side,wait_type,wait_price,expiry,strike,symbol,stock_p
 2026-12-11,2026-12-11T10:30:00-05:00,VWAP Pullback,DLTR,call,buy_limit,148.65,,,,,,,,"It's having a good day and dipped to its average price, like a sale.",skipped,,,"no ticket was popular enough, close enough, and under $1,000",,
 2026-12-11,2026-12-11T10:30:00-05:00,VWAP Pullback,RIVN,call,buy_limit,11.39,,,,,,,,"It's having a good day and dipped to its average price, like a sale.",waiting,,,,,
 2026-12-11,2026-12-11T10:30:00-05:00,VWAP Pullback,SHOP,call,buy_limit,151.32,,,,,,,,"It's having a good day and dipped to its average price, like a sale.",waiting,,,,,
+2026-12-11,2026-12-11T11:15:00-05:00,Lottery Ticket,SPY,call,,,2026-12-11,722.0,SPY261211C00722000,707.63,0.05,0.25,0.0,Lottery Ticket #7,open,,,,lottery,time=midday;side=call;market=with;moved=under 1%;gap=none;busy=normal;price=under $100;hour=11
