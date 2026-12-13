@@ -5,7 +5,7 @@
 An **option** is a ticket that bets a stock goes **up** (a **Call**) or **down** (a **Put**) before
 a certain day. Tickets are cheap, but they can drop to **$0** fast.
 
-Options Boss has two ways to find tickets:
+Options Boss has three ways to find tickets:
 
 1. **Morning Breakout** (its own skill, ~10:30 am New York time): if a big, busy stock (SPY, QQQ,
    Apple, Tesla...) breaks out of its "morning box" (the first 30 minutes) with lots of people
@@ -14,6 +14,10 @@ Options Boss has two ways to find tickets:
 2. **Day-trade skills** (~11:30 am): it copies the picks of Boss's day-trade bot (all of its skills,
    and any new ones it learns). It **waits** until the stock reaches the pick's buy price, then sends
    a **Call** ticket. If the stock never gets there by 2 pm, it skips it.
+3. **⏩ Early Breakout** (its own test skill since 2026-12-12, ~10:00 am): the same rules as Morning
+   Breakout, but a smaller **15-minute** box (9:30-9:45), so it can pick 15 minutes sooner. Past test
+   (45 days, estimated prices): 18 tickets, won 67%, vs Morning Breakout 28 tickets, won 39%. Few
+   tickets, so it could be luck: live practice decides. Off switch: `EARLY_ON` in `config.py`.
 
 At most **12 practice tickets a day** in total (3 per skill). The first 4 come with the exact buttons to tap in Robinhood.
 
@@ -97,6 +101,7 @@ same small size every time, and lots of practice tickets before any real money.
 
 | When | Message |
 |---|---|
+| ~10:00 am ET | ⏩ Early Breakout tickets [PRACTICE] (or "none right now") |
 | ~10:30 am ET | 🌞 Morning Breakout tickets (or "none right now") with the Robinhood steps |
 | ~11:30 am ET | 👀 The day-trade bot's picks I'm watching (don't buy yet!) |
 | When a pick reaches its price | 🚨 "reached its buy price!" + a Call ticket with the Robinhood steps |
