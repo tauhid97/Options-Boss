@@ -101,18 +101,23 @@ def _when(ts):
 LATE = "(Prices are from Yahoo and can be about 15 minutes late. Check the app's price.)"
 
 
-def morning(tickets, ts, skipped=(), short=()):
+def morning(tickets, ts, skipped=(), short=(), skill_name="Morning Breakout"):
     """tickets = [(ticket, why)] with full steps; short = [(ticket, badge)] as one-liners."""
-    lines = [f"🌞 {C.BRAND_NAME} - {_when(ts)}", ""]
+    early = skill_name == C.EARLY_NAME
+    head = f"⏩ {skill_name} [PRACTICE] - {_when(ts)}" if early else f"🌞 {C.BRAND_NAME} - {_when(ts)}"
+    lines = [head, ""]
+    if early:
+        lines += ["(New test skill: a smaller 15-minute morning box, so it looks 15 minutes sooner.)", ""]
     if not tickets and not short:
-        lines += ["No Morning Breakout tickets right now. Nothing was clear enough. 👍", ""]
+        lines += [f"No {skill_name} tickets right now. Nothing was clear enough. 👍", ""]
     for i, (t, why) in enumerate(tickets, 1):
-        lines += ticket_lines(i, t, why, "Morning Breakout")
+        lines += ticket_lines(i, t, why, skill_name)
     if short:
-        lines += [short_line(t, "Morning Breakout", b) for t, b in short] + [""]
+        lines += [short_line(t, skill_name, b) for t, b in short] + [""]
     for r in skipped:
         lines += [f"🙅 Skipped {r['ticker']}: {r['note']}.", ""]
-    lines += ["Around 11:30 I'll also check the day-trade bot's picks. 👀"]
+    if not early:
+        lines += ["Around 11:30 I'll also check the day-trade bot's picks. 👀"]
     if tickets or short:
         lines += [LATE]
     return "\n".join(lines)

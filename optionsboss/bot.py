@@ -37,28 +37,30 @@ def save_tickets(df):
     df[COLS].to_csv(C.TICKETS_FILE, index=False)
 
 
-def scan(ts=None, force=False):
-    """Once a day (10:15-11:30 ET): find setups, choose the tickets, send them to Boss."""
+def scan(ts=None, force=False, name=skill.NAME, box_end=None, window=None, key="scanned"):
+    """Once a day (10:15-11:30 ET): find setups, choose the tickets, send them to Boss.
+    ⏩ early_scan() uses the same steps with its own name, a 15-minute box and its own once-a-day mark."""
     ts = (ts or now()).floor("min")
     hm = ts.strftime("%H:%M")
-    if not force and (ts.weekday() >= 5 or not (C.SCAN_START <= hm <= C.SCAN_END)):
-        print(f"Outside the ticket window ({hm} ET).")
+    window = window or (C.SCAN_START, C.SCAN_END)
+    if not force and (ts.weekday() >= 5 or not (window[0] <= hm <= window[1])):
+        print(f"{name}: outside the ticket window ({hm} ET).")
         return
     df = load_tickets()
     state = _state()
-    if not force and state.get("scanned") == ts.strftime("%Y-%m-%d"):
-        print("Already looked for tickets today.")
+    if not force and state.get(key) == ts.strftime("%Y-%m-%d"):
+        print(f"{name}: already looked for tickets today.")
         return
     market = data.intraday(data.load_stocks() + [C.MARKET_TICKER])
     if not market or max(b.index.max() for b in market.values()).normalize() != ts.normalize():
         print("No market data for today (holiday or data down).")
         return
     picked, short, rows = [], [], []
-    grade = coach.grade(df[df["status"].isin(FINISHED)] if len(df) else df, skill.NAME)
+    grade = coach.grade(df[df["status"].isin(FINISHED)] if len(df) else df, name)
     trend = data.trend(list(market), ts) if C.TREND_FILTER else None
-    for setup in skill.find(market, ts, trend):
+    for setup in skill.find(market, ts, trend, box_end):
         t, why = ticket.choose(setup, ts)
-        base = {"date": ts.strftime("%Y-%m-%d"), "sent_at": ts.isoformat(), "skill": skill.NAME,
+        base = {"date": ts.strftime("%Y-%m-%d"), "sent_at": ts.isoformat(), "skill": name,
                 "ticker": setup["ticker"], "side": setup["side"], "reason": skill.reason(setup)}
         if t:
             base["notes"] = learn.notes(market.get(setup["ticker"]), market.get(C.MARKET_TICKER), setup["side"],
@@ -75,14 +77,21 @@ def scan(ts=None, force=False):
             rows.append({**base, "status": "open", "style": "full" if full else "short", **t})
         else:
             rows.append({**base, "status": "skipped", "note": ticket.WHY[why]})
-    text = plain.morning(picked, ts, [r for r in rows if r["status"] == "skipped"], short)
+    text = plain.morning(picked, ts, [r for r in rows if r["status"] == "skipped"], short, name)
     print(text)
     send(text)
     if rows:
         df = pd.concat([df, pd.DataFrame(rows)], ignore_index=True) if len(df) else pd.DataFrame(rows)
         save_tickets(df)
-    state["scanned"] = ts.strftime("%Y-%m-%d")
+    state[key] = ts.strftime("%Y-%m-%d")
     _save_state(state)
+
+
+def early_scan(ts=None):
+    """⏩ Early Breakout (its own PRACTICE skill): once a day from 10:00 ET, a 15-minute morning box."""
+    if C.EARLY_ON:
+        scan(ts, name=C.EARLY_NAME, box_end=C.EARLY_BOX_END, window=(C.EARLY_SCAN_START, C.EARLY_SCAN_END),
+             key="early_scanned")
 
 
 def lottery_run(ts=None, get_dates=None, get_chain=None):

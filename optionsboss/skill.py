@@ -12,17 +12,19 @@ import pandas as pd
 from . import config as C
 
 
-def look(bars, ts):
-    """bars = 5-minute candles (several days) for one stock; ts = now.
-    Returns what the stock is doing today, or None if there's not enough data."""
+def look(bars, ts, box_end=None):
+    """bars = 5-minute candles (several days) for one stock; ts = now; box_end = when the morning box ends
+    (default 10:00; ⏩ Early Breakout uses 9:45). Returns what the stock is doing today, or None if there's not enough data."""
+    box_end = box_end or C.OPENING_RANGE_END
     done = bars[bars.index + pd.Timedelta(minutes=5) <= ts]      # only finished candles
     day = ts.normalize()
     today = done[done.index.normalize() == day]
     before = done[done.index.normalize() < day]
     if before.empty or today.empty:
         return None
-    box = today[today.index.strftime("%H:%M") < C.OPENING_RANGE_END]
-    if len(box) < 6:
+    box = today[today.index.strftime("%H:%M") < box_end]
+    h, m = map(int, box_end.split(":"))
+    if len(box) < (h * 60 + m - 570) // 5:            # the whole box must be finished (10:00 = 6 candles)
         return None
     prev_close = float(before["Close"].iloc[-1])
     price = float(today["Close"].iloc[-1])
@@ -33,7 +35,7 @@ def look(bars, ts):
     past = [g[g.index.strftime("%H:%M") < cut]["Volume"].sum() for _, g in before.groupby(before.index.normalize())][-10:]
     usual = sum(past) / len(past) if past else 0
     yday = before[before.index.normalize() == before.index.normalize().max()]
-    after = today[today.index.strftime("%H:%M") >= C.OPENING_RANGE_END]
+    after = today[today.index.strftime("%H:%M") >= box_end]
     bh, bl = float(box["High"].max()), float(box["Low"].min())
     return {"retest_up": _retest(after, bh, 1), "retest_down": _retest(after, bl, -1),
             "y_high": float(yday["High"].max()), "y_low": float(yday["Low"].min()),
@@ -77,13 +79,14 @@ def side_for(s, trend=None):
     return side
 
 
-def find(market, ts, trend=None):
-    """market = {ticker: bars}; trend = {ticker: 'up'/'down'} (the 200-day line). Returns the best setups, strongest first (at most MAX_BREAKOUT_TICKETS)."""
-    spy = look(market[C.MARKET_TICKER], ts) if C.MARKET_TICKER in market else None
+def find(market, ts, trend=None, box_end=None):
+    """market = {ticker: bars}; trend = {ticker: 'up'/'down'} (the 200-day line); box_end as in look().
+    Returns the best setups, strongest first (at most MAX_BREAKOUT_TICKETS)."""
+    spy = look(market[C.MARKET_TICKER], ts, box_end) if C.MARKET_TICKER in market else None
     tide = "call" if spy and spy["move_pct"] > 0 else "put" if spy and spy["move_pct"] < 0 else None
     found = []
     for t, bars in market.items():
-        s = look(bars, ts)
+        s = look(bars, ts, box_end)
         side = side_for(s, (trend or {}).get(t))
         if side and side == tide:
             found.append({"ticker": t, "side": side, "score": abs(s["move_pct"]) * s["rvol"], **s})

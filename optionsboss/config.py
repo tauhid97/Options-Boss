@@ -25,6 +25,16 @@ MAX_PER_SKILL = 3              # each skill: at most 3 practice tickets a day (m
 MAX_TICKETS_PER_DAY = 12       # all skills together: at most 12 practice tickets a day
 FULL_TICKETS_PER_DAY = 4       # only the first 4 get the full Robinhood steps; the rest are short one-liners
 
+# --- ⏩ Early Breakout (2026-12-12, Boss's "trade at market open" test): its OWN skill, PRACTICE only ---
+# Same rules as Morning Breakout, but a smaller 15-minute box (9:30-9:45) and it looks from 10:00
+# instead of 10:15. Past test (45 days, estimated prices): 18 tickets, won 67%, about +$1,690,
+# vs Morning Breakout's 28 tickets, won 39%, +$328 on the same days. Few tickets - could be luck.
+EARLY_ON = True
+EARLY_NAME = "Early Breakout"
+EARLY_BOX_END = "09:45"
+EARLY_SCAN_START = "10:00"
+EARLY_SCAN_END = "11:30"
+
 # --- The day-trade bot's skills (Options Boss copies its daily picks) ---
 PICKS_URL = "https://raw.githubusercontent.com/tauhid97/day-trade-picks/main/data/picks.csv"
 COPY_FROM = "11:00"            # look for the day-trade bot's picks from here...
