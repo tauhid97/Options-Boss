@@ -435,3 +435,14 @@ date,sent_at,skill,ticker,side,wait_type,wait_price,expiry,strike,symbol,stock_p
 2026-12-16,2026-12-16T10:15:00-05:00,Lottery Ticket,SPY,put,,,2026-12-16,665.0,SPY261216P00665000,691.58,0.04,0.2,0.0,Lottery Ticket #3,open,,,,lottery,time=early;side=put;market=against;moved=wrong way;gap=none;busy=normal;price=under $100;hour=10
 2026-12-16,2026-12-16T10:30:00-05:00,Lottery Ticket,SPY,put,,,2026-12-16,670.0,SPY261216P00670000,691.0,0.05,0.25,0.0,Lottery Ticket #4,open,,,,lottery,time=early;side=put;market=against;moved=wrong way;gap=none;busy=normal;price=under $100;hour=10
 2026-12-16,2026-12-16T10:45:00-05:00,Lottery Ticket,SPY,put,,,2026-12-16,670.0,SPY261216P00670000,689.65,0.04,0.2,0.0,Lottery Ticket #5,open,,,,lottery,time=early;side=put;market=flat;moved=wrong way;gap=none;busy=normal;price=under $100;hour=10
+2026-12-16,2026-12-16T11:00:00-05:00,Lottery Ticket,SPY,put,,,2026-12-16,665.0,SPY261216P00665000,690.1,0.03,0.15,0.0,Lottery Ticket #6,open,,,,lottery,time=midday;side=put;market=against;moved=wrong way;gap=none;busy=normal;price=under $100;hour=11
+2026-12-16,2026-12-16T10:30:00-05:00,Oversold Bounce,CRM,call,buy_stop,159.95,,,,,,,,"A big stock fell too far, too fast, and is bouncing back.",waiting,,,,,
+2026-12-16,2026-12-16T10:30:00-05:00,Oversold Bounce,PFE,call,buy_stop,26.21,,,,,,,,"A big stock fell too far, too fast, and is bouncing back.",waiting,,,,,
+2026-12-16,2026-12-16T10:30:00-05:00,ORB Stocks in Play,GM,call,buy_stop,83.03,,,,,,,,"Everyone is crowding into it today, and it broke out of its morning box.",waiting,,,,,
+2026-12-16,2026-12-16T10:30:00-05:00,ORB Stocks in Play,MELI,call,buy_stop,1421.48,,,,,,,,"Everyone is crowding into it today, and it broke out of its morning box.",waiting,,,,,
+2026-12-16,2026-12-16T10:30:00-05:00,Beaten-Down Turnaround,SNDK,call,buy_stop,89.56,,,,,,,,It's been losing for months and is starting to bounce back.,waiting,,,,,
+2026-12-16,2026-12-16T10:30:00-05:00,Beaten-Down Turnaround,ARM,call,buy_stop,171.26,,,,,,,,It's been losing for months and is starting to bounce back.,waiting,,,,,
+2026-12-16,2026-12-16T10:30:00-05:00,Beaten-Down Turnaround,UPST,call,buy_stop,15.76,,,,,,,,It's been losing for months and is starting to bounce back.,waiting,,,,,
+2026-12-16,2026-12-16T10:30:00-05:00,Oversold Comeback,XOM,call,buy_stop,147.58,,,,,,,,It got knocked down hard yesterday and is climbing back today.,waiting,,,,,
+2026-12-16,2026-12-16T10:30:00-05:00,VWAP Pullback,LRCX,call,buy_limit,183.9,,,,,,,,"It's having a good day and dipped to its average price, like a sale.",waiting,,,,,
+2026-12-16,2026-12-16T10:30:00-05:00,MA20 Reclaim,AMGN,call,buy_stop,469.38,,,,,,,,It climbed back above its 'normal' line. Buyers are back.,waiting,,,,,
