@@ -550,3 +550,4 @@ date,sent_at,skill,ticker,side,wait_type,wait_price,expiry,strike,symbol,stock_p
 2026-12-21,2026-12-21T10:30:00-05:00,VWAP Pullback,RIVN,call,buy_limit,13.2,,,,,,,,"It's having a good day and dipped to its average price, like a sale.",waiting,,,,,
 2026-12-21,2026-12-21T10:30:00-05:00,MA20 Reclaim,MSFT,call,buy_stop,465.46,,,,,,,,It climbed back above its 'normal' line. Buyers are back.,skipped,,,"no ticket was popular enough, close enough, and under $1,000",,
 2026-12-21,2026-12-21T11:15:00-05:00,Lottery Ticket,SPY,call,,,2026-12-21,741.0,SPY261221C00741000,731.65,0.04,0.2,0.0,Lottery Ticket #7,open,,,,lottery,time=midday;side=call;market=with;moved=under 1%;gap=with;busy=normal;price=under $100;hour=11
+2026-12-21,2026-12-21T11:30:00-05:00,Lottery Ticket,SPY,put,,,2026-12-21,723.0,SPY261221P00723000,730.73,0.05,0.25,0.0,Lottery Ticket #8,open,,,,lottery,time=midday;side=put;market=against;moved=wrong way;gap=against;busy=normal;price=under $100;hour=11
