@@ -579,3 +579,4 @@ date,sent_at,skill,ticker,side,wait_type,wait_price,expiry,strike,symbol,stock_p
 2026-12-22,2026-12-22T10:30:00-05:00,NR7 Breakout,CEG,call,buy_stop,283.34,,,,,,,,"It barely moved yesterday, like a squished spring. Springs jump.",waiting,,,,,
 2026-12-22,2026-12-22T10:30:00-05:00,Gap-Down Bounce,ON,call,buy_stop,68.25,,,,,,,,It fell off a cliff overnight and is bouncing back up.,waiting,,,,,
 2026-12-22,2026-12-22T10:30:00-05:00,Gap-Down Bounce,TSM,call,buy_stop,345.01,,,,,,,,It fell off a cliff overnight and is bouncing back up.,waiting,,,,,
+2026-12-22,2026-12-22T11:15:00-05:00,Lottery Ticket,SPY,put,,,2026-12-22,718.0,SPY261222P00718000,726.77,0.05,0.25,0.0,Lottery Ticket #7,open,,,,lottery,time=midday;side=put;market=with;moved=under 1%;gap=none;busy=normal;price=under $100;hour=11
