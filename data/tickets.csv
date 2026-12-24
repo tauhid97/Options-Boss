@@ -629,3 +629,8 @@ date,sent_at,skill,ticker,side,wait_type,wait_price,expiry,strike,symbol,stock_p
 2026-12-24,2026-12-24T10:15:00-05:00,Lottery Ticket,SPY,call,,,2026-12-24,744.0,SPY261224C00744000,739.86,0.04,0.2,0.0,Lottery Ticket #3,open,,,,lottery,time=early;side=call;market=with;moved=under 1%;gap=none;busy=quiet;price=under $100;hour=10
 2026-12-24,2026-12-24T10:30:00-05:00,Lottery Ticket,SPY,call,,,2026-12-24,744.0,SPY261224C00744000,739.77,0.04,0.2,0.0,Lottery Ticket #4,open,,,,lottery,time=early;side=call;market=with;moved=under 1%;gap=none;busy=quiet;price=under $100;hour=10
 2026-12-24,2026-12-24T10:45:00-05:00,Lottery Ticket,SPY,call,,,2026-12-24,743.0,SPY261224C00743000,740.04,0.05,0.25,0.0,Lottery Ticket #5,open,,,,lottery,time=early;side=call;market=with;moved=under 1%;gap=none;busy=quiet;price=under $100;hour=10
+2026-12-24,2026-12-24T11:00:00-05:00,Lottery Ticket,SPY,call,,,2026-12-24,743.0,SPY261224C00743000,739.9,0.05,0.25,0.0,Lottery Ticket #6,open,,,,lottery,time=midday;side=call;market=with;moved=under 1%;gap=none;busy=quiet;price=under $100;hour=11
+2026-12-24,2026-12-24T10:30:00-05:00,VWAP Pullback,WYNN,call,buy_limit,79.99,,,,,,,,"It's having a good day and dipped to its average price, like a sale.",waiting,,,,,
+2026-12-24,2026-12-24T10:30:00-05:00,VWAP Pullback,MSTR,call,buy_limit,64.38,,,,,,,,"It's having a good day and dipped to its average price, like a sale.",waiting,,,,,
+2026-12-24,2026-12-24T10:30:00-05:00,MA20 Reclaim,COIN,call,buy_stop,102.97,,,,,,,,It climbed back above its 'normal' line. Buyers are back.,waiting,,,,,
+2026-12-24,2026-12-24T10:30:00-05:00,VWAP Pullback,ENPH,call,buy_limit,21.62,,,,,,,,"It's having a good day and dipped to its average price, like a sale.",waiting,,,,,
