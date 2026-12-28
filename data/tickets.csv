@@ -659,9 +659,10 @@ date,sent_at,skill,ticker,side,wait_type,wait_price,expiry,strike,symbol,stock_p
 2026-12-28,2026-12-28T10:30:00-05:00,Lottery Ticket,SPY,call,,,2026-12-28,745.0,SPY261228C00745000,737.32,0.05,0.25,0.0,Lottery Ticket #4,open,,,,lottery,time=early;side=call;market=against;moved=wrong way;gap=none;busy=normal;price=under $100;hour=10
 2026-12-28,2026-12-28T10:45:00-05:00,Lottery Ticket,SPY,put,,,2026-12-28,729.0,SPY261228P00729000,736.18,0.05,0.25,0.0,Lottery Ticket #5,open,,,,lottery,time=early;side=put;market=with;moved=under 1%;gap=none;busy=quiet;price=under $100;hour=10
 2026-12-28,2026-12-28T11:00:00-05:00,Lottery Ticket,SPY,put,,,2026-12-28,729.0,SPY261228P00729000,736.1,0.05,0.25,0.0,Lottery Ticket #6,open,,,,lottery,time=midday;side=put;market=with;moved=under 1%;gap=none;busy=quiet;price=under $100;hour=11
-2026-12-28,2026-12-28T10:30:00-05:00,ORB Stocks in Play,DLTR,call,buy_stop,154.82,,,,,,,,"Everyone is crowding into it today, and it broke out of its morning box.",waiting,,,,,
+2026-12-28,2026-12-28T10:30:00-05:00,ORB Stocks in Play,DLTR,call,buy_stop,154.82,,,,,,,,"Everyone is crowding into it today, and it broke out of its morning box.",skipped,,,"no ticket was popular enough, close enough, and under $1,000",,
 2026-12-28,2026-12-28T10:30:00-05:00,NR7 Breakout,CHWY,call,buy_stop,27.53,,,,,,,,"It barely moved yesterday, like a squished spring. Springs jump.",waiting,,,,,
 2026-12-28,2026-12-28T10:30:00-05:00,NR7 Breakout,REGN,call,buy_stop,1055.06,,,,,,,,"It barely moved yesterday, like a squished spring. Springs jump.",waiting,,,,,
-2026-12-28,2026-12-28T10:30:00-05:00,VWAP Pullback,TGT,call,buy_limit,162.39,,,,,,,,"It's having a good day and dipped to its average price, like a sale.",waiting,,,,,
+2026-12-28,2026-12-28T10:30:00-05:00,VWAP Pullback,TGT,call,buy_limit,162.39,,,,,,,,"It's having a good day and dipped to its average price, like a sale.",skipped,,,"no ticket was popular enough, close enough, and under $1,000",,
 2026-12-28,2026-12-28T10:30:00-05:00,VWAP Pullback,NVO,call,buy_limit,40.12,,,,,,,,"It's having a good day and dipped to its average price, like a sale.",waiting,,,,,
-2026-12-28,2026-12-28T10:30:00-05:00,MA20 Reclaim,AA,call,buy_stop,36.0,,,,,,,,It climbed back above its 'normal' line. Buyers are back.,waiting,,,,,
+2026-12-28,2026-12-28T10:30:00-05:00,MA20 Reclaim,AA,call,buy_stop,36.0,,,,,,,,It climbed back above its 'normal' line. Buyers are back.,skipped,,,"no ticket was popular enough, close enough, and under $1,000",,
+2026-12-28,2026-12-28T11:15:00-05:00,Lottery Ticket,SPY,put,,,2026-12-28,729.0,SPY261228P00729000,736.22,0.05,0.25,0.0,Lottery Ticket #7,open,,,,lottery,time=midday;side=put;market=with;moved=under 1%;gap=none;busy=normal;price=under $100;hour=11
